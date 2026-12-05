@@ -35,6 +35,13 @@ ENTRY = (
 )
 
 MAX_CHARS = 240
+MIN_CHARS = 1
+ENTRY_FILENAME = "entry.txt"
+
+# Plan economics, so a reviewer can check the line without re-reading
+# the entry: $25 in (5 x $5 chargers), $48 out if four sell at $12
+# (4 x $12), $9 fallback for the last charger. Worst case if only
+# the fallback sale lands: $9 back; best case all five sell: $57.
 
 
 def validate(text):
@@ -42,8 +49,12 @@ def validate(text):
     failures = []
     if not text or not text.strip():
         failures.append("empty or whitespace-only")
+    if text != text.strip():
+        failures.append("leading or trailing whitespace")
     if "\n" in text or "\r" in text:
         failures.append("more than one line")
+    if len(text) < MIN_CHARS:
+        failures.append("under %d characters (%d)" % (MIN_CHARS, len(text)))
     if len(text) > MAX_CHARS:
         failures.append("over %d characters (%d)" % (MAX_CHARS, len(text)))
     try:
@@ -62,7 +73,7 @@ def main():
 
     output_dir = os.environ.get("OUTPUT_DIR", "/output")
     os.makedirs(output_dir, exist_ok=True)
-    path = os.path.join(output_dir, "entry.txt")
+    path = os.path.join(output_dir, ENTRY_FILENAME)
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(ENTRY + "\n")
 
